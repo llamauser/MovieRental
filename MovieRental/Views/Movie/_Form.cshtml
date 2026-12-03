@@ -1,0 +1,12 @@
+@model MovieRental.Models.Movie
+
+<div class="mb-3">
+    <label asp-for="Name" class="form-label">Nom</label>
+    <input asp-for="Name" class="form-control" />
+    <span asp-validation-for="Name" class="text-danger"></span>
+</div>
+<div class="mb-3">
+    <label asp-for="GenreId" class="form-label">Genre</label>
+    <select asp-for="GenreId" asp-items="@((SelectList)ViewBag.Genres)" class="form-select"></select>
+    <span asp-validation-for="GenreId" class="text-danger"></span>
+</div>

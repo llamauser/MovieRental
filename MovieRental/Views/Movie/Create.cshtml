@@ -1,0 +1,10 @@
+@model MovieRental.Models.Movie
+@{ ViewData["Title"] = "Nouveau film"; }
+
+<h2>Nouveau film</h2>
+<form asp-action="Create" class="w-50">
+    <partial name="_Form" />
+    <button type="submit" class="btn btn-primary">Créer</button>
+    <a asp-action="Index">Retour</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

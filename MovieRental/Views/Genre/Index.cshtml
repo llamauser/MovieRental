@@ -1,0 +1,14 @@
+@model IEnumerable<MovieRental.Models.Genre>
+@{ ViewData["Title"] = "Genres"; }
+
+<h2>Genres</h2>
+<p><a asp-action="Create" class="btn btn-primary">Nouveau genre</a></p>
+<table class="table table-striped w-50">
+    <thead><tr><th>Nom</th></tr></thead>
+    <tbody>
+    @foreach (var genre in Model)
+    {
+        <tr><td>@genre.Name</td></tr>
+    }
+    </tbody>
+</table>

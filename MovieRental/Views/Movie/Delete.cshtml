@@ -1,0 +1,8 @@
+@model MovieRental.Models.Movie
+@{ ViewData["Title"] = "Supprimer le film"; }
+
+<h2>Supprimer « @Model.Name » (@Model.Genre?.Name) ?</h2>
+<form asp-action="Delete" asp-route-id="@Model.Id">
+    <button type="submit" class="btn btn-danger">Confirmer la suppression</button>
+    <a asp-action="Index">Annuler</a>
+</form>
