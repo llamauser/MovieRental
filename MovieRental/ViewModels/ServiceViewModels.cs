@@ -13,3 +13,5 @@ public class StatsViewModel
     public List<string> NeverRented { get; set; } = new();
     public double AverageRentalsPerCustomer { get; set; }
 }
+
+public record UserListItemVm(string Email, string City);

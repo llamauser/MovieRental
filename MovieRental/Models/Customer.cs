@@ -14,6 +14,9 @@ public class Customer
     public string? Email { get; set; }
 
     [Display(Name = "Type d'abonnement")]
+    // Utilisateur Identity propriétaire (autre base) ; nul pour les clients saisis par l'administrateur
+    public string? IdentityUserId { get; set; }
+
     public int MembershipTypeId { get; set; }
 
     public MembershipType? MembershipType { get; set; }

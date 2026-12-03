@@ -34,6 +34,9 @@ namespace MovieRental.Migrations.Rental
                     b.Property<string>("Email")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("IdentityUserId")
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<int>("MembershipTypeId")
                         .HasColumnType("int");
 
@@ -43,6 +46,10 @@ namespace MovieRental.Migrations.Rental
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("IdentityUserId")
+                        .IsUnique()
+                        .HasFilter("[IdentityUserId] IS NOT NULL");
 
                     b.HasIndex("MembershipTypeId");
 

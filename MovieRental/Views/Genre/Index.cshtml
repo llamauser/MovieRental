@@ -6,7 +6,7 @@
 {
     <div class="alert alert-danger">@error</div>
 }
-<p><a asp-action="Create" class="btn btn-primary">Nouveau genre</a></p>
+@if (User.IsInRole("Admin")) { <p><a asp-action="Create" class="btn btn-primary">Nouveau genre</a></p> }
 <table class="table table-striped w-50 align-middle">
     <thead><tr><th>Nom</th><th></th></tr></thead>
     <tbody>
@@ -14,12 +14,15 @@
     {
         <tr>
             <td>@genre.Name</td>
+            @if (User.IsInRole("Admin"))
+            {
             <td class="text-end">
                 <a asp-action="Edit" asp-route-id="@genre.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
                 <form asp-action="Delete" asp-route-id="@genre.Id" method="post" class="d-inline">
                     <button class="btn btn-sm btn-outline-danger">Supprimer</button>
                 </form>
             </td>
+            }
         </tr>
     }
     </tbody>

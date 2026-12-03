@@ -1,0 +1,13 @@
+@model List<MovieRental.ViewModels.UserListItemVm>
+@{ ViewData["Title"] = "Utilisateurs"; }
+
+<h2>Utilisateurs</h2>
+<table class="table table-striped w-75">
+    <thead><tr><th>E-mail</th><th>Ville</th></tr></thead>
+    <tbody>
+    @foreach (var u in Model)
+    {
+        <tr><td>@u.Email</td><td>@u.City</td></tr>
+    }
+    </tbody>
+</table>

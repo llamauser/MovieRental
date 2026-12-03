@@ -15,28 +15,43 @@ public class AppFactory : WebApplicationFactory<Program>
 {
     private readonly string _dir = Directory.CreateTempSubdirectory("movierental").FullName;
 
+    // Comptes de test uniquement, sur des bases jetables
+    public const string AdminEmail = "admin@test.local";
+    public static readonly string AdminPassword = "Aa1" + Guid.NewGuid().ToString("N");
+    public static readonly string UserPassword = "Aa1" + Guid.NewGuid().ToString("N");
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
         builder.UseSetting("MongoDb:Database", "test_" + Guid.NewGuid().ToString("N"));
+        builder.UseSetting("Admin:Email", AdminEmail);
+        builder.UseSetting("Admin:Password", AdminPassword);
+
+        // Les bases sont créées avant le démarrage, pour que l'initialisation d'Identity les trouve
+        Create<CatalogDbContext>(o => new CatalogDbContext(o), "catalog.db");
+        Create<RentalDbContext>(o => new RentalDbContext(o), "rental.db");
+        Create<AppIdentityDbContext>(o => new AppIdentityDbContext(o), "identity.db");
+
         builder.ConfigureTestServices(services =>
         {
             UseSqlite<CatalogDbContext>(services, "catalog.db");
             UseSqlite<RentalDbContext>(services, "rental.db");
+            UseSqlite<AppIdentityDbContext>(services, "identity.db");
         });
+    }
+
+    private string Source(string file) => $"Data Source={Path.Combine(_dir, file)}";
+
+    private void Create<TContext>(Func<DbContextOptions<TContext>, TContext> make, string file) where TContext : DbContext
+    {
+        using var db = make(new DbContextOptionsBuilder<TContext>().UseSqlite(Source(file)).Options);
+        db.Database.EnsureCreated();
     }
 
     private void UseSqlite<TContext>(IServiceCollection services, string file) where TContext : DbContext
     {
         services.RemoveAll<DbContextOptions<TContext>>();
-        services.AddDbContext<TContext>(o => o.UseSqlite($"Data Source={Path.Combine(_dir, file)}"));
-    }
-
-    public void CreateDatabases()
-    {
-        using var scope = Services.CreateScope();
-        scope.ServiceProvider.GetRequiredService<CatalogDbContext>().Database.EnsureCreated();
-        scope.ServiceProvider.GetRequiredService<RentalDbContext>().Database.EnsureCreated();
+        services.AddDbContext<TContext>(o => o.UseSqlite(Source(file)));
     }
 
     public HttpClient CreateBrowser() =>

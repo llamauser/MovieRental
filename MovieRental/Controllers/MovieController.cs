@@ -1,5 +1,7 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using MovieRental.Data;
 using MovieRental.Models;
 using MovieRental.Services;
 using MovieRental.ViewModels;
@@ -21,6 +23,7 @@ public class MovieController : Controller
         _reviews = reviews;
     }
 
+    [AllowAnonymous]
     [HttpGet("")]
     [HttpGet("Index")]
     public async Task<IActionResult> Index(string sortOrder = "name", int page = 1, int pageSize = 5)
@@ -36,6 +39,7 @@ public class MovieController : Controller
         return View(items);
     }
 
+    [AllowAnonymous]
     [HttpGet("Search")]
     public async Task<IActionResult> Search(string? keyword, Guid? genreId, bool onlyAvailable)
     {
@@ -43,10 +47,12 @@ public class MovieController : Controller
         return View(await _movies.SearchAsync(keyword, genreId, onlyAvailable));
     }
 
+    [AllowAnonymous]
     [HttpGet("released/{year:int:length(4)}/{month:int:range(1,12)?}")]
     public IActionResult ByRelease(int year, int? month) =>
         Content(month is null ? $"Films sortis en {year}" : $"Films sortis en {month:00}/{year}");
 
+    [AllowAnonymous]
     [HttpGet("Details/{id:int}")]
     public async Task<IActionResult> Details(int id)
     {
@@ -54,6 +60,7 @@ public class MovieController : Controller
         return vm is null ? NotFound() : View(vm);
     }
 
+    [Authorize]
     [HttpPost("AddReview/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AddReview(int id, [Bind(Prefix = "NewReview")] ReviewInput input)
@@ -77,6 +84,7 @@ public class MovieController : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpGet("Create")]
     public async Task<IActionResult> Create()
     {
@@ -84,6 +92,7 @@ public class MovieController : Controller
         return View();
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost("Create")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Create([Bind("Name,GenreId")] Movie movie)
@@ -97,6 +106,7 @@ public class MovieController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpGet("Edit/{id:int}")]
     public async Task<IActionResult> Edit(int id)
     {
@@ -106,6 +116,7 @@ public class MovieController : Controller
         return View(movie);
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost("Edit/{id:int}")]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, [Bind("Id,Name,GenreId")] Movie input)
@@ -121,6 +132,7 @@ public class MovieController : Controller
             : NotFound();
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpGet("Delete/{id:int}")]
     public async Task<IActionResult> Delete(int id)
     {
@@ -128,6 +140,7 @@ public class MovieController : Controller
         return movie is null ? NotFound() : View(movie);
     }
 
+    [Authorize(Roles = Roles.Admin)]
     [HttpPost("Delete/{id:int}")]
     [ActionName("Delete")]
     [ValidateAntiForgeryToken]

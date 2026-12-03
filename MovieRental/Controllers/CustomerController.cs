@@ -1,11 +1,14 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using MovieRental.Data;
 using MovieRental.Models;
 using MovieRental.Services;
 
 namespace MovieRental.Controllers;
 
+[Authorize(Roles = Roles.Admin)]
 public class CustomerController : Controller
 {
     private readonly ICustomerService _customers;

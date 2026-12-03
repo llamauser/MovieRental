@@ -16,6 +16,8 @@ public class RentalDbContext : DbContext
     {
         mb.HasDefaultSchema("rental");
 
+        mb.Entity<Customer>().HasIndex(c => c.IdentityUserId).IsUnique();
+
         mb.Entity<MembershipType>()
           .HasMany(t => t.Customers)
           .WithOne(c => c.MembershipType!)
