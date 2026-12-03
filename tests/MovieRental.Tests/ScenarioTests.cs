@@ -150,6 +150,52 @@ public class ScenarioTests
         Assert.False(lost.Success);
         Assert.Equal("Ce film vient d'être loué par un autre client.", lost.Error);
     }
+
+    [Fact]
+    public async Task Compensation_frees_the_movie_when_the_rental_cannot_be_saved()
+    {
+        using var app = new AppFactory();
+        _ = app.CreateBrowser();
+        using (var scope = app.Services.CreateScope())
+            await scope.ServiceProvider.GetRequiredService<RentalDbContext>().Database.ExecuteSqlRawAsync("DROP TABLE Rentals");
+
+        using (var scope = app.Services.CreateScope())
+        {
+            var result = await scope.ServiceProvider.GetRequiredService<IRentalService>().RentAsync(1, 1);
+            Assert.False(result.Success);
+        }
+        using (var scope = app.Services.CreateScope())
+            Assert.True((await scope.ServiceProvider.GetRequiredService<CatalogDbContext>().Movies.FindAsync(1))!.IsAvailable);
+    }
+
+    [Fact]
+    public async Task Q8_registration_survives_and_customer_is_created_at_first_rental()
+    {
+        using var app = new AppFactory();
+        var client = app.CreateBrowser();
+        async Task Sql(string sql)
+        {
+            using var scope = app.Services.CreateScope();
+            await scope.ServiceProvider.GetRequiredService<RentalDbContext>().Database.ExecuteSqlRawAsync(sql);
+        }
+        async Task<int?> CustomerId()
+        {
+            using var scope = app.Services.CreateScope();
+            return (await scope.ServiceProvider.GetRequiredService<AppIdentityDbContext>().Users
+                .SingleAsync(u => u.Email == "c@test.local")).CustomerId;
+        }
+
+        await Sql("ALTER TABLE Customers RENAME TO CustomersOff");   // panne de la seconde base
+        var r = await Register(client, "c@test.local", "Bizerte");
+        Assert.Equal(HttpStatusCode.Redirect, r.StatusCode);
+        Assert.Null(await CustomerId());
+
+        await Sql("ALTER TABLE CustomersOff RENAME TO Customers");
+        await client.PostFormAsync("/Movie/Details/2", "/Rental/Louer/2", new());
+        Assert.NotNull(await CustomerId());
+        Assert.Contains("Gladiator", await client.TextAsync("/Rental/MesLocations"));
+        _out.WriteLine("TRACE Q8 | inscription réussie sans client, client créé à la première location");
+    }
 }
 
 internal static class UriExtensions

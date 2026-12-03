@@ -1,3 +1,4 @@
+using System.Data.Common;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MovieRental.Models;
@@ -48,7 +49,8 @@ public class CustomerAccountService : ICustomerAccountService
             await _users.UpdateAsync(user);
             return customer.Id;
         }
-        catch (DbUpdateException ex)
+        // DbException couvre aussi une base de location injoignable
+        catch (Exception ex) when (ex is DbException or DbUpdateException)
         {
             _logger.LogError(ex, "Client non créé pour {UserId} : nouvel essai à la première location", user.Id);
             return null;
