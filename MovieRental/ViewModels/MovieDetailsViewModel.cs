@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using MovieRental.Models;
 
 namespace MovieRental.ViewModels;
@@ -28,5 +27,4 @@ public class MovieDetailsViewModel
     public double? AverageRating { get; set; }
     public bool ReviewsUnavailable { get; set; }
     public ReviewInput NewReview { get; set; } = new();
-    public List<SelectListItem> Customers { get; set; } = new();
 }

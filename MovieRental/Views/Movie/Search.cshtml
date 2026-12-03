@@ -1,0 +1,18 @@
+@model List<MovieRental.Models.Movie>
+@{ ViewData["Title"] = "Recherche"; }
+
+<h2>Rechercher un film</h2>
+<form asp-action="Search" method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input name="keyword" value="@Context.Request.Query["keyword"]" class="form-control" placeholder="Mot-clé" /></div>
+    <div class="col-auto">
+        <select name="genreId" class="form-select" asp-items="@((SelectList)ViewBag.Genres)"><option value="">Tous les genres</option></select>
+    </div>
+    <div class="col-auto form-check mt-2"><input type="checkbox" name="onlyAvailable" value="true" class="form-check-input" id="dispo" /><label for="dispo" class="form-check-label">Disponibles seulement</label></div>
+    <div class="col-auto"><button class="btn btn-primary">Chercher</button></div>
+</form>
+<ul class="list-group w-75">
+    @foreach (var movie in Model)
+    {
+        <li class="list-group-item"><a asp-action="Details" asp-route-id="@movie.Id">@movie.Name</a> — @movie.Genre?.Name</li>
+    }
+</ul>

@@ -5,9 +5,9 @@ using MovieRental.Models;
 namespace MovieRental.Data;
 
 // Catalogue : Movie et Genre
-public class ApplicationDbContext : DbContext
+public class CatalogDbContext : DbContext
 {
-    public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
+    public CatalogDbContext(DbContextOptions<CatalogDbContext> options) : base(options) { }
 
     public DbSet<Movie> Movies => Set<Movie>();
     public DbSet<Genre> Genres => Set<Genre>();

@@ -21,7 +21,7 @@ public class AppFactory : WebApplicationFactory<Program>
         builder.UseSetting("MongoDb:Database", "test_" + Guid.NewGuid().ToString("N"));
         builder.ConfigureTestServices(services =>
         {
-            UseSqlite<ApplicationDbContext>(services, "catalog.db");
+            UseSqlite<CatalogDbContext>(services, "catalog.db");
             UseSqlite<RentalDbContext>(services, "rental.db");
         });
     }
@@ -35,7 +35,7 @@ public class AppFactory : WebApplicationFactory<Program>
     public void CreateDatabases()
     {
         using var scope = Services.CreateScope();
-        scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Database.EnsureCreated();
+        scope.ServiceProvider.GetRequiredService<CatalogDbContext>().Database.EnsureCreated();
         scope.ServiceProvider.GetRequiredService<RentalDbContext>().Database.EnsureCreated();
     }
 

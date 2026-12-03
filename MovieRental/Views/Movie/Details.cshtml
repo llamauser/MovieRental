@@ -17,15 +17,6 @@
             <dt class="col-sm-3">Genre</dt><dd class="col-sm-9">@Model.Movie.Genre?.Name</dd>
             <dt class="col-sm-3">Disponible</dt><dd class="col-sm-9">@(Model.Movie.IsAvailable ? "Oui" : "Non")</dd>
         </dl>
-        @if (Model.Movie.IsAvailable)
-        {
-            <form asp-action="Rent" asp-route-id="@Model.Movie.Id" method="post" class="row g-2 mt-2">
-                <div class="col-auto">
-                    <select name="customerId" class="form-select" asp-items="Model.Customers"></select>
-                </div>
-                <div class="col-auto"><button type="submit" class="btn btn-success">Louer</button></div>
-            </form>
-        }
     </div>
 </div>
 

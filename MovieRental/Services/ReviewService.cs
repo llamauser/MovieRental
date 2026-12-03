@@ -1,33 +1,47 @@
 using MongoDB.Driver;
 using MovieRental.Models;
+using MovieRental.Repositories;
 
 namespace MovieRental.Services;
 
+public record ReviewSummary(List<Review> Reviews, double? Average, bool Unavailable);
+
 public interface IReviewService
 {
-    Task<List<Review>> GetByMovieAsync(int movieId);
-    Task AddAsync(Review review);
-    Task<double?> GetAverageRatingAsync(int movieId);
+    Task<ReviewSummary> GetSummaryAsync(int movieId);
+    Task<bool> TryAddAsync(Review review);
 }
 
+// Isole les pannes MongoDB : la fiche d'un film reste consultable sans les avis
 public class ReviewService : IReviewService
 {
-    private readonly IMongoCollection<Review> _reviews;
+    private readonly IReviewRepository _reviews;
 
-    public ReviewService(IMongoDatabase database) => _reviews = database.GetCollection<Review>("reviews");
+    public ReviewService(IReviewRepository reviews) => _reviews = reviews;
 
-    public Task<List<Review>> GetByMovieAsync(int movieId) =>
-        _reviews.Find(r => r.MovieId == movieId).SortByDescending(r => r.CreatedAt).ToListAsync();
-
-    public Task AddAsync(Review review) => _reviews.InsertOneAsync(review);
-
-    // La moyenne est calculée par le serveur (pipeline d'agrégation)
-    public async Task<double?> GetAverageRatingAsync(int movieId)
+    public async Task<ReviewSummary> GetSummaryAsync(int movieId)
     {
-        var result = await _reviews.Aggregate()
-            .Match(r => r.MovieId == movieId)
-            .Group(r => r.MovieId, g => new { Average = g.Average(r => r.Rating) })
-            .FirstOrDefaultAsync();
-        return result?.Average;
+        try
+        {
+            return new ReviewSummary(await _reviews.GetByMovieAsync(movieId),
+                                     await _reviews.GetAverageRatingAsync(movieId), false);
+        }
+        catch (Exception ex) when (ex is TimeoutException or MongoException)
+        {
+            return new ReviewSummary(new List<Review>(), null, true);
+        }
+    }
+
+    public async Task<bool> TryAddAsync(Review review)
+    {
+        try
+        {
+            await _reviews.AddAsync(review);
+            return true;
+        }
+        catch (Exception ex) when (ex is TimeoutException or MongoException)
+        {
+            return false;
+        }
     }
 }

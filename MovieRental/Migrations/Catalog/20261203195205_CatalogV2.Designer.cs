@@ -11,7 +11,7 @@ using MovieRental.Data;
 
 namespace MovieRental.Migrations.Catalog
 {
-    [DbContext(typeof(ApplicationDbContext))]
+    [DbContext(typeof(CatalogDbContext))]
     [Migration("20261203195205_CatalogV2")]
     partial class CatalogV2
     {

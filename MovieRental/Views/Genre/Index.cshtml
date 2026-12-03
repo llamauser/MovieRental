@@ -2,13 +2,25 @@
 @{ ViewData["Title"] = "Genres"; }
 
 <h2>Genres</h2>
+@if (TempData["Error"] is string error)
+{
+    <div class="alert alert-danger">@error</div>
+}
 <p><a asp-action="Create" class="btn btn-primary">Nouveau genre</a></p>
-<table class="table table-striped w-50">
-    <thead><tr><th>Nom</th></tr></thead>
+<table class="table table-striped w-50 align-middle">
+    <thead><tr><th>Nom</th><th></th></tr></thead>
     <tbody>
     @foreach (var genre in Model)
     {
-        <tr><td>@genre.Name</td></tr>
+        <tr>
+            <td>@genre.Name</td>
+            <td class="text-end">
+                <a asp-action="Edit" asp-route-id="@genre.Id" class="btn btn-sm btn-outline-secondary">Modifier</a>
+                <form asp-action="Delete" asp-route-id="@genre.Id" method="post" class="d-inline">
+                    <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
     }
     </tbody>
 </table>
