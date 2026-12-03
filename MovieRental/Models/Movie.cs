@@ -13,4 +13,7 @@ public class Movie
     public int GenreId { get; set; }
 
     public Genre? Genre { get; set; }
+
+    [Display(Name = "Disponible")]
+    public bool IsAvailable { get; set; } = true;
 }
