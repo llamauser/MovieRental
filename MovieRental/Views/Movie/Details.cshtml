@@ -1,0 +1,13 @@
+@model MovieRental.Models.Movie
+@{ ViewData["Title"] = "Détails"; }
+
+<div class="card w-50 mx-auto">
+    <div class="card-header"><h2 class="h4 mb-0">Détails du film</h2></div>
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Identifiant</dt><dd class="col-sm-9">@Model.Id</dd>
+            <dt class="col-sm-3">Nom</dt><dd class="col-sm-9">@Model.Name</dd>
+        </dl>
+    </div>
+    <div class="card-footer"><a asp-action="Index">Retour à la liste</a></div>
+</div>
