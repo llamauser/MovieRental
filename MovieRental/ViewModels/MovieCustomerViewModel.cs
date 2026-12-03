@@ -1,9 +1,0 @@
-using MovieRental.Models;
-
-namespace MovieRental.ViewModels;
-
-public class MovieCustomerViewModel
-{
-    public Movie Movie { get; set; } = new();
-    public List<Customer> Customers { get; set; } = new();
-}

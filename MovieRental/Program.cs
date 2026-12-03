@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using MongoDB.Driver;
 using MovieRental.Data;
 using MovieRental.Mongo;
+using MovieRental.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,8 +17,15 @@ builder.Services.AddDbContext<RentalDbContext>(options =>
 
 // MongoDB : le client est thread-safe, une seule instance suffit
 var mongo = builder.Configuration.GetSection("MongoDb").Get<MongoSettings>() ?? new MongoSettings();
-builder.Services.AddSingleton<IMongoClient>(_ => new MongoClient(mongo.ConnectionString));
+builder.Services.AddSingleton<IMongoClient>(_ =>
+{
+    var settings = MongoClientSettings.FromConnectionString(mongo.ConnectionString);
+    settings.ServerSelectionTimeout = TimeSpan.FromSeconds(3);
+    return new MongoClient(settings);
+});
 builder.Services.AddSingleton(sp => sp.GetRequiredService<IMongoClient>().GetDatabase(mongo.Database));
+builder.Services.AddScoped<IRentalService, RentalService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 
 var app = builder.Build();
 

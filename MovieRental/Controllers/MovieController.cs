@@ -1,8 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using MongoDB.Driver;
 using MovieRental.Data;
 using MovieRental.Models;
+using MovieRental.Services;
 using MovieRental.ViewModels;
 
 namespace MovieRental.Controllers;
@@ -11,8 +13,18 @@ namespace MovieRental.Controllers;
 public class MovieController : Controller
 {
     private readonly ApplicationDbContext _db;
+    private readonly RentalDbContext _rentalDb;
+    private readonly IRentalService _rentalService;
+    private readonly IReviewService _reviews;
 
-    public MovieController(ApplicationDbContext db) => _db = db;
+    public MovieController(ApplicationDbContext db, RentalDbContext rentalDb,
+                           IRentalService rentalService, IReviewService reviews)
+    {
+        _db = db;
+        _rentalDb = rentalDb;
+        _rentalService = rentalService;
+        _reviews = reviews;
+    }
 
     [HttpGet("")]
     [HttpGet("Index")]
@@ -47,24 +59,70 @@ public class MovieController : Controller
     [HttpGet("Details/{id:int}")]
     public async Task<IActionResult> Details(int id)
     {
+        var vm = await BuildDetailsAsync(id);
+        return vm is null ? NotFound() : View(vm);
+    }
+
+    [HttpPost("Rent/{id:int}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Rent(int id, int customerId)
+    {
+        var result = await _rentalService.RentAsync(id, customerId);
+        if (result.Success) TempData["Message"] = "Film loué.";
+        else TempData["Error"] = result.Error;
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    [HttpPost("AddReview/{id:int}")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddReview(int id, [Bind(Prefix = "NewReview")] ReviewInput input)
+    {
+        if (!await _db.Movies.AnyAsync(m => m.Id == id)) return NotFound();
+        if (!ModelState.IsValid)
+        {
+            var vm = await BuildDetailsAsync(id);
+            vm!.NewReview = input;
+            return View("Details", vm);
+        }
+        try
+        {
+            await _reviews.AddAsync(new Review
+            {
+                MovieId = id,
+                Rating = input.Rating,
+                Comment = input.Comment,
+                Tags = input.Tags?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList(),
+                Spoiler = input.Spoiler ? true : null
+            });
+        }
+        catch (Exception ex) when (ex is TimeoutException or MongoException)
+        {
+            TempData["Error"] = "MongoDB injoignable : l'avis n'a pas été enregistré.";
+        }
+        return RedirectToAction(nameof(Details), new { id });
+    }
+
+    private async Task<MovieDetailsViewModel?> BuildDetailsAsync(int id)
+    {
         var movie = await _db.Movies.AsNoTracking().Include(m => m.Genre).FirstOrDefaultAsync(m => m.Id == id);
-        return movie is null ? NotFound() : View(movie);
-    }
+        if (movie is null) return null;
 
-    [HttpGet("Reservations/{id:int}")]
-    public async Task<IActionResult> Reservations(int id)
-    {
-        var movie = await _db.Movies.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id);
-        if (movie is null) return NotFound();
-        var customers = await _db.Customers.AsNoTracking().ToListAsync();
-        return View(new MovieCustomerViewModel { Movie = movie, Customers = customers });
-    }
-
-    [HttpGet("CustomerDetails/{id:int}")]
-    public async Task<IActionResult> CustomerDetails(int id)
-    {
-        var customer = await _db.Customers.FindAsync(id);
-        return Content(customer?.Name ?? "Client introuvable");
+        var vm = new MovieDetailsViewModel
+        {
+            Movie = movie,
+            Customers = await _rentalDb.Customers.AsNoTracking().OrderBy(c => c.Name)
+                .Select(c => new SelectListItem { Text = c.Name, Value = c.Id.ToString() }).ToListAsync()
+        };
+        try
+        {
+            vm.Reviews = await _reviews.GetByMovieAsync(id);
+            vm.AverageRating = await _reviews.GetAverageRatingAsync(id);
+        }
+        catch (Exception ex) when (ex is TimeoutException or MongoException)
+        {
+            vm.ReviewsUnavailable = true;
+        }
+        return vm;
     }
 
     [HttpGet("Create")]
@@ -83,6 +141,7 @@ public class MovieController : Controller
             await LoadGenresAsync();
             return View(movie);
         }
+        movie.IsAvailable = true;
         _db.Movies.Add(movie);
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));

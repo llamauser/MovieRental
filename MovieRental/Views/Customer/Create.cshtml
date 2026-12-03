@@ -1,0 +1,35 @@
+@model MovieRental.Models.Customer
+@{ ViewData["Title"] = "Nouveau client"; }
+
+<h2>Nouveau client</h2>
+@if (ViewBag.Errors != null)
+{
+    <div class="text-danger">
+        <ul>
+            @foreach (string error in ViewBag.Errors)
+            {
+                <li>@error</li>
+            }
+        </ul>
+    </div>
+}
+<form asp-action="Create" class="w-50">
+    <div class="mb-3">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Email" class="form-label"></label>
+        <input asp-for="Email" class="form-control" />
+        <span asp-validation-for="Email" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="MembershipTypeId" class="form-label"></label>
+        <select asp-for="MembershipTypeId" class="form-select" asp-items="@((List<SelectListItem>)ViewBag.Memberships)"></select>
+        <span asp-validation-for="MembershipTypeId" class="text-danger"></span>
+    </div>
+    <button type="submit" class="btn btn-primary">Ajouter</button>
+    <a asp-action="Index">Retour</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

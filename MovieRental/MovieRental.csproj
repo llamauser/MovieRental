@@ -20,4 +20,10 @@
     <PackageReference Include="MongoDB.Driver" Version="3.14.1" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="Data\Seed\genres.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
 </Project>
