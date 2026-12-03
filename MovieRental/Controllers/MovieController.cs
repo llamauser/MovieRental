@@ -4,6 +4,7 @@ using MovieRental.ViewModels;
 
 namespace MovieRental.Controllers;
 
+[Route("Movie")]
 public class MovieController : Controller
 {
     private static readonly List<Movie> Movies = new()
@@ -21,16 +22,18 @@ public class MovieController : Controller
         new Customer { Id = 3, Name = "Sarra Mansour" }
     };
 
-    // GET /Movie
+    [HttpGet("")]
+    [HttpGet("Index")]
     public IActionResult Index() => View(Movies);
 
-    // GET /Movie/Edit/1
+    [HttpGet("Edit/{id:int}")]
     public IActionResult Edit(int id) => Content("Test Id " + id);
 
-    // GET /Movie/released/2020/03   (route conventionnelle, voir Program.cs)
+    [HttpGet("released/{year:int:length(4)}/{month:int:range(1,12)?}")]
     public IActionResult ByRelease(int year, int? month) =>
         Content(month is null ? $"Films sortis en {year}" : $"Films sortis en {month:00}/{year}");
 
+    [HttpGet("Details/{id:int}")]
     public IActionResult Details(int id)
     {
         var movie = Movies.FirstOrDefault(m => m.Id == id);
@@ -38,6 +41,7 @@ public class MovieController : Controller
     }
 
     // Un film et la liste des clients qui l'ont réservé
+    [HttpGet("Reservations/{id:int?}")]
     public IActionResult Reservations(int id = 1)
     {
         var movie = Movies.FirstOrDefault(m => m.Id == id);
@@ -45,6 +49,7 @@ public class MovieController : Controller
         return View(new MovieCustomerViewModel { Movie = movie, Customers = Customers });
     }
 
+    [HttpGet("CustomerDetails/{id:int}")]
     public IActionResult CustomerDetails(int id)
     {
         var customer = Customers.FirstOrDefault(c => c.Id == id);

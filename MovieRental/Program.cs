@@ -20,11 +20,8 @@ app.UseRouting();
 
 app.UseAuthorization();
 
-// Routage conventionnel (questions 1 à 3 du TP1) : année sur 4 chiffres, mois 1..12 facultatif
-app.MapControllerRoute(
-    name: "movieReleased",
-    pattern: "Movie/released/{year:int:length(4)}/{month:int:range(1,12)?}",
-    defaults: new { controller = "Movie", action = "ByRelease" });
+// Routage par attributs (MovieController)
+app.MapControllers();
 
 app.MapControllerRoute(
     name: "default",
