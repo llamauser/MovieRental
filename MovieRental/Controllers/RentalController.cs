@@ -55,7 +55,10 @@ public class RentalController : Controller
     [HttpGet("Details/{id:int}")]
     public async Task<IActionResult> Details(int id)
     {
-        var rental = await _rentals.GetRentalAsync(id);
+        var customerId = await CurrentCustomerIdAsync();
+        if (customerId is null) return NotFound();
+        // 404 et non 403 : on ne révèle pas que la location d'un autre client existe
+        var rental = await _rentals.GetRentalForCustomerAsync(id, customerId.Value);
         return rental is null ? NotFound() : View(rental);
     }
 

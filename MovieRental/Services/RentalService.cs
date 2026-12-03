@@ -12,7 +12,7 @@ public interface IRentalService
     Task<RentalResult> RentAsync(int movieId, int customerId);
     Task<List<RentalHistoryVm>> GetRentalHistoryAsync(int customerId);
     Task<List<RentalHistoryVm>> GetLastRentalsAsync(int customerId, int n);
-    Task<RentalHistoryVm?> GetRentalAsync(int rentalId);
+    Task<RentalHistoryVm?> GetRentalForCustomerAsync(int rentalId, int customerId);
     Task<List<MostRentedVm>> GetMostRentedMoviesAsync(int top);
     Task<List<Movie>> GetNeverRentedMoviesAsync();
     Task<double> GetAverageRentalsPerCustomerAsync();
@@ -90,9 +90,10 @@ public class RentalService : IRentalService
         WithTitlesAsync(_rentals.Query().Where(r => r.CustomerId == customerId)
             .OrderByDescending(r => r.RentedAt).Take(n));
 
-    // Version volontairement sans contrôle de propriété (démonstration Q11)
-    public async Task<RentalHistoryVm?> GetRentalAsync(int rentalId) =>
-        (await WithTitlesAsync(_rentals.Query().Where(r => r.Id == rentalId))).FirstOrDefault();
+    // Q11 : la propriété est vérifiée dans la requête elle-même (faille IDOR sinon)
+    public async Task<RentalHistoryVm?> GetRentalForCustomerAsync(int rentalId, int customerId) =>
+        (await WithTitlesAsync(_rentals.Query().Where(r => r.Id == rentalId && r.CustomerId == customerId)))
+            .FirstOrDefault();
 
     // 10. Films les plus loués : agrégation côté location, titres côté catalogue
     public async Task<List<MostRentedVm>> GetMostRentedMoviesAsync(int top)
